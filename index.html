@@ -4,122 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Lyso — verifiable bounty payouts for AI security agents. Interactive local demo: scoped tasks, proof hashes, hash-chained payout receipts.">
-<meta name="theme-color" content="#0b0e1a">
+<meta name="theme-color" content="#090d18">
 <title>Lyso — Verifiable Bounty Payouts for AI Security Agents</title>
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo.png">
+<meta property="og:title" content="Lyso — Verifiable Bounty Payouts for AI Security Agents">
+<meta property="og:description" content="Lyso — verifiable bounty payouts for AI security agents. Interactive local demo: scoped tasks, proof hashes, hash-chained payout receipts.">
 <meta property="og:image" content="https://agungvg.github.io/lyso/assets/cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--bg:#0b0e1a;--bg2:#11162a;--card:#151b33;--card2:#1a2140;--line:#2a3358;--text:#eef1ff;--muted:#a7b0d6;--accent:#7c5cff;--accent2:#22d3ee;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--radius:18px;--shadow:0 18px 50px rgba(0,0,0,.45)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(124,92,255,.35),transparent 60%),radial-gradient(700px 420px at -10% 20%,rgba(34,211,238,.18),transparent 60%),var(--bg);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased}
-a{color:var(--accent2)}code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;word-break:break-all}
-.wrap{max-width:1120px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,14,26,.78);border-bottom:1px solid var(--line)}
-.nav{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
-.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
-.logo{object-fit:cover}.brand{font-weight:800;letter-spacing:.02em}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
-.nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.nav nav a{color:var(--muted);text-decoration:none;padding:9px 12px;border-radius:999px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
-.nav nav a:hover{color:var(--text);background:var(--card)}
-.hero{padding:44px 0 22px;text-align:left}
-.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:rgba(21,27,51,.8);padding:7px 12px;border-radius:999px;color:var(--muted);font-size:13px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
-h1{font-size:clamp(34px,7vw,58px);line-height:1.05;margin:18px 0 12px;letter-spacing:-.02em}
-.grad{background:linear-gradient(90deg,var(--accent2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--muted);font-size:clamp(16px,2.6vw,19px);max-width:720px;margin:0}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:12px 18px;border-radius:999px;min-height:48px;font-weight:650;transition:transform .12s,background .12s,border-color .12s}
-button:hover{border-color:var(--accent)}button:active{transform:scale(.98)}
-button.primary{background:linear-gradient(135deg,var(--accent),#5b8cff);border-color:transparent;color:#fff;box-shadow:0 10px 28px rgba(124,92,255,.35)}
-button.ghost{background:transparent}button.danger{border-color:rgba(251,113,133,.5);color:#fecdd3}
-button:disabled{opacity:.45;cursor:not-allowed}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:26px 0 6px}
-.stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:16px}
-.stat b{font-size:26px;display:block}.stat span{color:var(--muted);font-size:13px}
-.notice{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.09);border-radius:var(--radius);padding:14px 16px;color:#fde68a;margin:18px 0}
+:root{--bg:#090d18;--panel:#10172a;--panel2:#0c1222;--line:#22304f;--text:#f2f5ff;--muted:#a9b4d0;--accent:#6d4bd8;--accent2:#22d3ee;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--r:16px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--accent2)}code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:30;background:rgba(9,13,24,.96);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;line-height:1.15}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.nav nav{margin-left:auto;display:flex;gap:4px}
+.nav nav a{color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:10px;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.nav nav a:hover{color:var(--text);background:var(--panel)}
+.ticker{background:#060a14;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted)}
+.ticker div{max-width:1180px;margin:auto;padding:7px 20px;display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.ticker b{color:var(--ok)}.ticker .warn{color:var(--warn)}.kbd{border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.hero{padding:56px 0 8px;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:999px;color:var(--muted);font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.hero-logo{width:92px;height:92px;border-radius:22px;object-fit:cover;border:1px solid var(--line);display:block;margin:22px 0 18px}
+h1{font-size:clamp(38px,5.4vw,62px);line-height:1.04;letter-spacing:-.03em;margin:0 0 16px;font-weight:850}
+h1 .hl{color:var(--accent2)}
+.lead{color:var(--muted);font-size:clamp(16px,2vw,19px);max-width:600px;margin:0}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:12px 18px;border-radius:12px;min-height:48px;font-weight:650;transition:transform .15s,border-color .15s,background .15s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}button:active{transform:scale(.98)}
+button.primary{background:var(--accent);border-color:transparent;color:#fff}
+button.ghost{background:transparent}button.danger{border-color:rgba(251,113,133,.55);color:#fecdd3}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.product-visual{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.product-visual img.cover{width:100%;height:auto;display:block;border-radius:10px}
+.pv-bar{display:flex;align-items:center;gap:8px;padding:2px 2px 12px;color:var(--muted);font-size:13px;font-weight:600}
+.pv-dot{width:10px;height:10px;border-radius:50%;background:#2a3a5f}
+.pv-live{margin-left:auto;color:var(--ok);font-family:ui-monospace,monospace;font-size:12px}
+.pv-chain{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:34px 0 6px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;transition:transform .15s,border-color .15s}
+.stat:hover{transform:translateY(-3px);border-color:var(--accent)}
+.stat b{font-size:30px;display:block;line-height:1.1;letter-spacing:-.02em}.stat span{color:var(--muted);font-size:13px}
+.notice{border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);border-radius:var(--r);padding:16px 20px;color:#fde68a;margin:18px 0}
 .notice b{color:#fff}
+section.block{padding:38px 0 6px}
+.eyebrow{color:var(--accent2);font-weight:750;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+h2.sec{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.02em;margin:0 0 8px;line-height:1.15}
+.sec-sub{color:var(--muted);margin:0 0 22px;max-width:680px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feature{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:transform .15s,border-color .15s}
+.feature:hover{transform:translateY(-3px);border-color:var(--accent)}
+.feature .ic{width:44px;height:44px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:14px}
+.feature .ic svg{width:22px;height:22px;stroke:var(--accent2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.feature h3{margin:0 0 6px;font-size:17px}.feature p{margin:0;color:var(--muted);font-size:14.5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs button{min-height:46px;border-radius:999px;padding:10px 18px;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:transparent;color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.card{background:linear-gradient(180deg,rgba(26,33,64,.92),rgba(21,27,51,.92));border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin:16px 0}
-.card h2{margin:0 0 4px;font-size:21px}.card p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
-.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:800;margin-right:8px;vertical-align:-7px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin:0 0 16px;transition:border-color .15s}
+.card:hover{border-color:#2e4066}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:-.01em}.card p.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;margin-right:9px;vertical-align:-8px;font-size:15px}
 label{display:block;font-weight:650;font-size:14px;margin-top:14px}
 label span{display:block;color:var(--muted);font-weight:450;font-size:13px;margin-top:2px}
-input,textarea,select{width:100%;margin-top:7px;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:#0d1226;color:var(--text);font:inherit;min-height:48px}
+input,textarea,select{width:100%;max-width:100%;margin-top:7px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;min-height:48px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row button{flex:1 1 auto}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.row button{flex:1 1 140px}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.presets button{min-height:42px;padding:8px 13px;font-size:14px}
-.banner{border-radius:16px;padding:15px 16px;margin:16px 0;border:1px solid var(--line);background:var(--card);display:none}
-.banner.show{display:block}.banner.ok{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.1)}
-.banner.bad{border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.1)}
+.presets button{min-height:44px;padding:9px 14px;font-size:14px}
+.banner{border-radius:var(--r);padding:16px 20px;margin:18px 0;border:1px solid var(--line);background:var(--panel);display:none}
+.banner.show{display:block}.banner.ok{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.09)}
+.banner.bad{border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.09)}
 .banner b{font-size:17px}
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.searchbar input{flex:1 1 200px;margin:0}
 .list{display:grid;gap:10px;margin-top:12px}
-.item{border:1px solid var(--line);border-radius:16px;padding:14px;background:#0d1226}
+.item{border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;background:var(--panel2)}
 .item h3{margin:0 0 4px;font-size:16px}.item p{margin:3px 0;color:var(--muted);font-size:14px}
 .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:750;border:1px solid var(--line);color:var(--muted);vertical-align:2px}
 .badge.open,.badge.pending{color:#fde68a;border-color:rgba(251,191,36,.5)}
 .badge.paid,.badge.approved{color:#a7f3d0;border-color:rgba(52,211,153,.5)}
 .badge.rejected{color:#fecdd3;border-color:rgba(251,113,133,.5)}
-.hash{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent2);word-break:break-all}
+.hash{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent2);overflow-wrap:anywhere;cursor:copy}
+.hash:hover{text-decoration:underline}
 .chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-.node{border:1px solid var(--line);background:#0d1226;border-radius:14px;padding:10px 12px;font-size:13px}
+.node{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px}
 .arrow{color:var(--accent2);font-weight:800}
-pre{background:#070a16;border:1px solid var(--line);border-radius:16px;padding:16px;overflow:auto;max-height:420px;font-size:12.5px;line-height:1.5;color:#c7d2fe}
-details{margin-top:14px}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
-.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.how .item h3{color:#fff}
-footer{color:var(--muted);font-size:14px;padding:28px 0 8px;border-top:1px solid var(--line);margin-top:26px}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,80px);background:#fff;color:#111827;padding:12px 18px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);transition:transform .25s;z-index:50;max-width:92vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
-@media(max-width:820px){.grid,.how{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.nav nav a{padding:8px 9px}.hero{padding-top:30px}.card{padding:17px}}
+pre{background:#060a14;border:1px solid var(--line);border-radius:var(--r);padding:16px;overflow:auto;max-height:420px;font-size:12.5px;line-height:1.5;color:#c7d2fe}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:46px}
+.tut{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:tut}
+.tut .feature{position:relative}
+.tut .n{font-family:ui-monospace,monospace;color:var(--accent2);font-weight:800;font-size:14px;display:block;margin-bottom:8px}
+.faq details{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:4px 22px;margin:0 0 10px}
+.faq p{color:var(--muted);margin:0 0 16px}
+footer{color:var(--muted);font-size:14px;padding:30px 0 34px;border-top:1px solid var(--line);margin-top:40px}
+.foot{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.foot img{width:36px;height:36px;border-radius:10px}
+.bottomnav{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,90px);background:#fff;color:#111827;padding:13px 20px;border-radius:999px;font-weight:700;box-shadow:0 18px 50px rgba(0,0,0,.5);transition:transform .25s,opacity .25s;opacity:0;visibility:hidden;z-index:60;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}::selection{background:var(--accent);color:#fff}
+.meter{height:12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--accent);width:0%;transition:width .3s}
+.decision{font-size:clamp(32px,7vw,46px);font-weight:850;line-height:1.1}
+.decision.allow{color:var(--ok)}.decision.deny{color:var(--bad)}
+input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
+@media(max-width:900px){.hero{grid-template-columns:1fr;padding-top:36px;gap:26px}.features{grid-template-columns:1fr 1fr}.tut{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){
+ .grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.features,.tut{grid-template-columns:1fr}
+ .nav nav{display:none}.wrap{padding:0 16px}.card{padding:20px}.hero-logo{width:76px;height:76px}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(9,13,24,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .bottomnav a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);text-decoration:none;font-size:11px;font-weight:650;border-radius:12px}
+ .bottomnav a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .bottomnav a.active{color:var(--accent2);background:var(--panel)}
+ .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
-.ticker{background:#070a16;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);overflow:hidden;white-space:nowrap}
-.ticker div{max-width:1120px;margin:auto;padding:7px 16px;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
-.ticker b{color:var(--ok)} .ticker .warn{color:var(--warn)}
-.searchbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.searchbar input{flex:1;min-width:220px;margin:0}
-.kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:12px}
-.hash{cursor:copy}.hash:hover{text-decoration:underline}
-table.feed{width:100%;border-collapse:collapse;font-size:13px}table.feed td,table.feed th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}table.feed th{color:var(--muted);font-weight:600}
-@media(max-width:700px){table.feed th:nth-child(3),table.feed td:nth-child(3){display:none}}
-</style><!-- explorer-upgrade -->
-<style id="premium-polish">body{background-attachment:fixed}header{box-shadow:0 10px 40px rgba(0,0,0,.35)}.logo{width:46px;height:46px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}.hero{padding-top:58px}h1{letter-spacing:-.035em}.card,.stat{backdrop-filter:blur(10px);border-color:rgba(255,255,255,.13)}.card{box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}button.primary{box-shadow:0 14px 36px rgba(0,0,0,.4)}::selection{background:var(--accent);color:#fff}:focus-visible{outline:2px solid var(--accent2);outline-offset:3px}</style></head>
+</style>
+</head>
 <body>
 <header><div class="nav">
-  <img class="logo" src="assets/logo.svg" alt="Lyso logo" width="46" height="46">
+  <img class="logo" src="assets/logo.svg" alt="Lyso logo" width="44" height="44">
   <div class="brand">Lyso<small>Finance &amp; Payments · Parano1d</small></div>
   <nav aria-label="Sections">
-    <a href="#demo">Live demo</a><a href="#how">How it works</a>
+    <a href="#features">Features</a><a href="#demo">Live demo</a><a href="#tutorial">Tutorial</a><a href="#faq">FAQ</a>
     <a href="https://github.com/agungvg/lyso" target="_blank" rel="noopener">GitHub</a>
   </nav>
-</div></header><div class="ticker" aria-label="Status bar"><div><span><b>● LIVE DEMO</b></span><span>LYSO terminal</span><span>mode <b>local</b></span><span>chain anchor <span class="warn">pending wallet unlock</span></span><span>hash SHA-256</span><span id="clock">--:--:--</span><span>press <span class="kbd">/</span> to search records</span></div></div>
+</div></header>
+<div class="ticker" aria-label="Status bar"><div><span><b>● LIVE DEMO</b></span><span>LYSO terminal</span><span>mode <b>local</b></span><span>chain anchor <span class="warn">pending wallet unlock</span></span><span>hash SHA-256</span><span id="clock">--:--:--</span><span>press <span class="kbd">/</span> to search records</span></div></div>
 
 <main class="wrap">
-  <section class="hero">
+<section class="hero" id="top">
+  <div>
     <span class="pill"><span class="dot"></span> Interactive demo · local only · not on-chain yet</span>
-    <h1>Verifiable bounty payouts<br>for <span class="grad">AI security agents</span></h1>
+    <img class="hero-logo" src="assets/logo.svg" alt="Lyso logo" width="92" height="92">
+    <h1>Verifiable bounty payouts for <span class="hl">AI security agents</span></h1>
     <p class="lead">A program owner posts a scoped task. An agent submits a finding — only the SHA-256 hash of the proof is stored. Approval issues a payout receipt in a hash chain. Edit any receipt and verification breaks.</p>
     <div class="cta">
-      <button class="primary" id="btnGuided">▶ Run guided demo</button>
+      <button class="primary" id="btnGuided">Run guided demo</button>
+      <button id="btnTutorial" type="button">Start tutorial</button>
       <button id="btnReset">Reset demo</button>
-      <a href="#demo"><button class="ghost" type="button">Try it manually ↓</button></a>
     </div>
-    <div class="stats" aria-label="Demo statistics">
-      <div class="stat"><b id="statTasks">0</b><span>Tasks</span></div>
-      <div class="stat"><b id="statSubs">0</b><span>Submissions</span></div>
-      <div class="stat"><b id="statReceipts">0</b><span>Receipts</span></div>
-      <div class="stat"><b id="statPaid">0</b><span>Units paid (demo)</span></div>
-    </div>
-    <div class="notice"><b>Honest status:</b> no funds move, no wallet is touched, and nothing is on-chain yet. The Parano1d integration point is anchoring the receipt chain-head hash — one value that commits to every receipt before it.</div>
-  </section>
+  </div>
+  <div class="product-visual" aria-label="Lyso product visual">
+    <div class="pv-bar"><span class="pv-dot"></span><span class="pv-dot"></span><span class="pv-dot"></span><span>lyso — receipt chain</span><span class="pv-live">LOCAL DEMO</span></div>
+    <img class="cover" src="assets/cover.svg" alt="Lyso cover art" width="1600" height="900">
+    <div class="pv-chain"><span class="node">Task · scope locked</span><span class="arrow">→</span><span class="node">Proof hash</span><span class="arrow">→</span><span class="node">Receipt #1</span><span class="arrow">→</span><span class="node">Chain head</span></div>
+  </div>
+</section>
 
-  <div id="banner" class="banner" role="status" aria-live="polite"></div>
+<div class="stats" aria-label="Live demo statistics"><div class="stat"><b id="statTasks">0</b><span>Tasks created (this session)</span></div><div class="stat"><b id="statSubs">0</b><span>Findings submitted</span></div><div class="stat"><b id="statReceipts">0</b><span>Receipts issued</span></div><div class="stat"><b id="statPaid">0</b><span>Units paid (demo)</span></div></div>
+<div class="notice"><b>Honest status:</b> no funds move, no wallet is touched, and nothing is on-chain yet. The Parano1d integration point is anchoring the receipt chain-head hash — one value that commits to every receipt before it.</div>
+<div id="banner" class="banner" role="status" aria-live="polite"></div>
 
-  <section id="demo" class="grid">
+<section class="block" id="features">
+  <p class="eyebrow">Features</p>
+  <h2 class="sec">Payouts anyone can re-verify</h2>
+  <p class="sec-sub">Same logic as the Python core in the repo (lyso.py), ported to JavaScript. 20 unit tests cover the core.</p>
+  <div class="features"><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Scoped by construction</h3><p>A submission naming a target outside the task scope is rejected before anything is recorded. Try the out-of-scope preset in the demo.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Proof stays private</h3><p>Only sha256(proof) is stored. Revealing the proof later proves it is the one submitted at that time.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/></svg></div><h3>One hash commits to all</h3><p>Each receipt hash covers the previous one. Anchoring the head on Parano1d would commit to the full payout history.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Tamper-evident by default</h3><p>Edit a receipt amount and chain verification fails at that exact receipt. The demo tamper button shows it live.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></div><h3>Portable state</h3><p>Export the full state JSON, hand it to any verifier, re-import and verify. No server, no account, no trust in this page.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 20h20"/></svg></div><h3>Zero dependencies</h3><p>Python 3 standard library core and a self-contained page. No CDN, no network calls, no wallet in the demo.</p></article></div>
+</section>
+
+<section class="block" id="demo">
+  <p class="eyebrow">Live demo</p>
+  <h2 class="sec">Try it in your browser</h2>
+  <p class="sec-sub">Everything runs locally with WebCrypto SHA-256. Nothing leaves this page. Use the tabs to focus one stage at a time.</p>
+  <div class="tabs" role="tablist" aria-label="Demo stages"><button role="tab" data-tab="all" aria-selected="true">All stages</button><button role="tab" data-tab="task" aria-selected="false">1 · Task</button><button role="tab" data-tab="finding" aria-selected="false">2 · Finding</button><button role="tab" data-tab="receipt" aria-selected="false">3 · Receipt</button><button role="tab" data-tab="records" aria-selected="false">Records</button></div>
+  
+  <div class="grid">
     <div>
-      <article class="card">
+      <article class="card" data-panel="task">
         <h2><span class="step">1</span>Create a scoped task</h2>
         <p class="sub">Only targets inside the scope can receive a finding.</p>
         <label>Task title<input id="taskTitle" value="Audit vault withdrawal flow" autocomplete="off"></label>
@@ -132,8 +191,7 @@ table.feed{width:100%;border-collapse:collapse;font-size:13px}table.feed td,tabl
           <button data-preset="bridge">Bridge check · 10,000</button>
         </div>
       </article>
-
-      <article class="card">
+      <article class="card" data-panel="finding">
         <h2><span class="step">2</span>Submit finding + proof</h2>
         <p class="sub">The proof text never enters state — only its SHA-256 hash does, so it can stay private until payout.</p>
         <label>Task<select id="taskSelect"></select></label>
@@ -152,9 +210,8 @@ table.feed{width:100%;border-collapse:collapse;font-size:13px}table.feed td,tabl
         </div>
       </article>
     </div>
-
     <div>
-      <article class="card">
+      <article class="card" data-panel="receipt">
         <h2><span class="step">3</span>Review &amp; receipt</h2>
         <p class="sub">Approval appends a receipt whose hash covers the previous receipt hash.</p>
         <label>Submission<select id="subSelect"></select></label>
@@ -168,12 +225,11 @@ table.feed{width:100%;border-collapse:collapse;font-size:13px}table.feed td,tabl
           <button id="btnRestore" disabled>Restore</button>
         </div>
         <div id="chain" class="chain" aria-label="Receipt chain"></div>
-        <p class="sub" style="margin-top:14px">Chain head to anchor on Parano1d:</p>
+        <p class="sub" style="margin-top:14px">Chain head to anchor on Parano1d (click a hash to copy):</p>
         <p class="hash" id="chainHead">— no receipts yet —</p>
         <div class="row"><button id="btnCopyHead">Copy chain head</button></div>
       </article>
-
-      <article class="card">
+      <article class="card" data-panel="receipt">
         <h2>State &amp; portability</h2>
         <p class="sub">Export the full state JSON, edit it, re-import — then verify. That is the tamper test a real verifier would run.</p>
         <div class="row">
@@ -184,32 +240,50 @@ table.feed{width:100%;border-collapse:collapse;font-size:13px}table.feed td,tabl
         <details><summary>Raw state</summary><pre id="out">Nothing yet. Create a task first — or run the guided demo.</pre></details>
       </article>
     </div>
-  </section>
-
-  <section class="card">
+  </div>
+  <article class="card" data-panel="records">
     <h2>Tasks, submissions &amp; receipts</h2>
-    <p class="sub">Everything below is computed live in your browser with WebCrypto SHA-256. Nothing leaves this page.</p>
-    <div class="searchbar"><input id="recordSearch" type="search" placeholder="Search records by title, agent, recipient, status or hash…" aria-label="Search records"><button type="button" id="btnClearSearch">Clear</button></div><div id="lists" class="list"><div class="item"><p>No data yet.</p></div></div>
-  </section>
+    <p class="sub">Live records from this session. Search filters instantly; click any hash to copy it.</p>
+    <div class="searchbar"><input id="recordSearch" type="search" placeholder="Search records by title, agent, status or hash…" aria-label="Search records"><button type="button" id="btnClearSearch">Clear</button></div>
+    <div id="lists" class="list"><div class="item"><p>No data yet.</p></div></div>
+  </article>
 
-  <section id="how" class="card">
-    <h2>How it works</h2>
-    <p class="sub">Same logic as the Python core in the repo (<code>lyso.py</code>), ported to JavaScript.</p>
-    <div class="how">
-      <div class="item"><h3>Scoped by construction</h3><p>A submission naming a target outside the task scope is rejected before anything is recorded.</p></div>
-      <div class="item"><h3>Proof stays private</h3><p>Only <code>sha256(proof)</code> is stored. Revealing the proof later proves it is the one submitted.</p></div>
-      <div class="item"><h3>One hash commits to all</h3><p>Each receipt hash covers the previous one. Anchoring the head on Parano1d would commit to the full payout history.</p></div>
-    </div>
-    <details><summary>Run it locally / CLI</summary>
-      <pre>git clone https://github.com/agungvg/lyso
+</section>
+
+<section class="block" id="tutorial">
+  <p class="eyebrow">Tutorial</p>
+  <h2 class="sec">Four steps, under a minute</h2>
+  <p class="sec-sub">Follow them manually in the demo above, or press Start tutorial and watch the guided run do all four.</p>
+  <div class="tut"><article class="feature"><span class="n">STEP 1</span><h3>Create a task</h3><p>Set a title, the exact in-scope targets, and a reward. Or tap a preset.</p></article><article class="feature"><span class="n">STEP 2</span><h3>Submit a finding</h3><p>Name an in-scope target and paste proof text. Only its hash is recorded.</p></article><article class="feature"><span class="n">STEP 3</span><h3>Approve the finding</h3><p>Approval issues a receipt chained to every receipt before it.</p></article><article class="feature"><span class="n">STEP 4</span><h3>Break it, then verify</h3><p>Tamper the amount, watch verification fail, then restore and verify clean.</p></article></div>
+  <details><summary>Run it locally / CLI</summary>
+    <pre>git clone https://github.com/agungvg/lyso
 cd lyso
 python3 lyso.py demo
 python3 -m unittest -v test_lyso</pre>
-    </details>
-  </section>
+  </details>
+</section>
 
-  <footer>Lyso · built for Parano1d BEYONDQUANTUM, Finance &amp; Payments track · Local demo — receipts are local records until the chain head is anchored. · <a href="https://github.com/agungvg/lyso" target="_blank" rel="noopener">Source on GitHub</a></footer>
+<section class="block faq" id="faq">
+  <p class="eyebrow">FAQ</p>
+  <h2 class="sec">Straight answers</h2>
+  <p class="sec-sub">What this demo does, and what it does not do yet.</p>
+  <details><summary>Does Lyso move real money in this demo?</summary><p>No. Units are demo numbers, no wallet is touched, and nothing is on-chain yet. The receipt chain and verification are real SHA-256, computed in your browser.</p></details><details><summary>What would anchoring on Parano1d add?</summary><p>Publishing the chain-head hash would timestamp the whole payout history in one value. Anyone could later check that a presented receipt chain matches the anchored head.</p></details><details><summary>Why store only the proof hash?</summary><p>A finding can stay private until payout while still proving later that the revealed proof is the one submitted, unchanged.</p></details><details><summary>Can a receipt be edited quietly?</summary><p>No. Each receipt hash covers the previous receipt and its own fields, so editing an amount breaks verification at that receipt — try the tamper button.</p></details>
+</section>
+
+<footer><div class="foot">
+  <img src="assets/logo.svg" alt="Lyso logo" width="36" height="36">
+  <span>Lyso · built for Parano1d BEYONDQUANTUM, Finance &amp; Payments track · Local demo — receipts are local records until the chain head is anchored.</span>
+  <a href="https://github.com/agungvg/lyso" target="_blank" rel="noopener">Source on GitHub</a>
+</div></footer>
 </main>
+
+<nav class="bottomnav" aria-label="Mobile">
+  <a href="#top"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
+  <a href="#features"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Features</a>
+  <a href="#demo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Demo</a>
+  <a href="#tutorial"><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h14"/></svg>Tutorial</a>
+  <a href="#faq"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.5 2.5 0 1 1 12 12v1"/><path d="M12 17h.01"/></svg>FAQ</a>
+</nav>
 <div id="toast" class="toast" role="status"></div>
 
 <script>
@@ -353,5 +427,25 @@ document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/
 document.addEventListener('click',async e=>{const h=e.target.closest('.hash');if(!h)return;const m=h.textContent.match(/[a-f0-9]{64}/);if(m){try{await navigator.clipboard.writeText(m[0]);h.title='Copied '+m[0]}catch(_){}}});
 })();
 </script>
+
+<script>
+(()=>{ // tabs, bottom-nav active state, hash-copy toast
+const tabs=[...document.querySelectorAll('[data-tab]')];
+function showTab(name){tabs.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===name)));
+ document.querySelectorAll('[data-panel]').forEach(p=>{p.style.display=(name==='all'||p.dataset.panel===name)?'':'none'});}
+tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const t=document.getElementById('toast');
+document.addEventListener('click',e=>{const h=e.target.closest('.hash');if(!h)return;
+ if(/[a-f0-9]{64}/.test(h.textContent)){t.textContent='Hash copied';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}});
+const links=[...document.querySelectorAll('.bottomnav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function onScroll(){let cur=secs[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<=140)cur=s});
+ links.forEach(a=>a.classList.toggle('active',cur&&a.getAttribute('href')==='#'+cur.id));}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+const gt=document.getElementById('btnTutorial');
+if(gt)gt.onclick=()=>{const g=document.getElementById('btnGuided');g.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>g.click(),450)};
+})();
+</script>
+
 </body>
 </html>
