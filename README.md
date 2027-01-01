@@ -91,6 +91,36 @@ The reviewer is a named role in this local core, not an authenticated
 identity. Authentication, multi-party review, and actual fund transfer
 are out of scope for this build and are not claimed.
 
+## Security and working guarantee
+
+Audited and hardened 1 January 2027 (28 unit tests, all passing;
+browser demo tested headless: guided flow, tamper/restore,
+export/import round-trip, out-of-scope and duplicate-proof rejection,
+XSS payloads in titles and imported JSON, mobile 390px no
+horizontal scroll):
+
+- One task pays once. A second approval on a paid task is refused,
+  duplicate proof for the same task is rejected, the creator cannot
+  submit to their own task, and an agent cannot review their own
+  submission.
+- `verify_chain` cross-checks every receipt against its task and
+  submission (amount, agent, proof hash, approved status, one receipt
+  per task), not only the receipt's own hash. It never crashes on
+  malformed input; it reports the problems.
+- State load/import is strictly validated (shape, IDs, statuses,
+  hash format, size caps) before anything is replaced. A malformed
+  import is rejected and the current state is kept. IDs reject path
+  and prototype-pollution shapes such as `../etc` and `__proto__`.
+- Amounts are positive integers with an upper bound; text and proof
+  have length caps; proof comparison is constant-time; state saves
+  are atomic with fsync.
+- The web demo runs under a Content-Security-Policy with no network
+  access (`connect-src 'none'`), escapes every rendered value, and
+  keeps state in the page session only — export JSON to persist it.
+
+What is still not claimed: authenticated reviewer identity, real
+fund transfer, and on-chain anchoring (see below).
+
 ## Parano1d integration point
 
 Honest status: nothing is on-chain yet. No wallet has been touched, no

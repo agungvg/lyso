@@ -14,7 +14,7 @@ on-chain yet. Say that in the demo.
    `chain_valid: true`, `tampered_amount_detected: true`,
    `chain_head_to_anchor`.
 
-2. Tests (20s): `python3 -m unittest test_lyso` - 20 tests, OK.
+2. Tests (20s): `python3 -m unittest test_lyso` - 28 tests, OK.
 
 3. Browser (60s): open the live demo (or `python3 -m http.server 8000`).
    Click **Run guided demo** first, then show one manual case. Click: Create task, Submit

@@ -14,6 +14,8 @@ Parano1d integration point is the receipt hash (see README.md).
 
 import argparse
 import hashlib
+import hmac
+import re
 import json
 import os
 import sys
@@ -22,11 +24,22 @@ from datetime import datetime, timezone
 
 GENESIS = "0" * 64
 STATE_VERSION = 1
+MAX_TEXT = 500
+MAX_PROOF = 100_000
+MAX_UNITS = 10 ** 15
+_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def _now(now=None):
     if now is not None:
-        return now
+        if not isinstance(now, str) or not now.strip():
+            raise ValueError("timestamp must be a non-empty ISO-8601 string")
+        try:
+            datetime.fromisoformat(now.strip().replace("Z", "+00:00"))
+        except ValueError:
+            raise ValueError(f"invalid ISO-8601 timestamp {now!r}") from None
+        return now.strip()
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
@@ -42,6 +55,8 @@ def sha256_hex(text):
 def proof_hash(proof_text):
     if not isinstance(proof_text, str) or not proof_text.strip():
         raise ValueError("proof_text must be a non-empty string")
+    if len(proof_text) > MAX_PROOF:
+        raise ValueError(f"proof_text exceeds {MAX_PROOF} characters")
     return sha256_hex(proof_text)
 
 
@@ -49,34 +64,87 @@ def new_state():
     return {"version": STATE_VERSION, "tasks": {}, "submissions": {}, "receipts": []}
 
 
+def validate_state(state):
+    """Structural validation. Raises ValueError on any malformed state."""
+    if not isinstance(state, dict):
+        raise ValueError("state must be a JSON object")
+    if state.get("version", STATE_VERSION) != STATE_VERSION:
+        raise ValueError(f"unsupported state version {state.get('version')!r}")
+    for key, kind in (("tasks", dict), ("submissions", dict), ("receipts", list)):
+        if not isinstance(state.get(key), kind):
+            raise ValueError(f"state {key!r} must be a {kind.__name__}")
+    for tid, task in state["tasks"].items():
+        if not isinstance(task, dict) or task.get("task_id") != tid:
+            raise ValueError(f"task {tid!r} is malformed")
+        _require_id("task_id", tid)
+        _require_text("title", task.get("title"))
+        _require_text("creator", task.get("creator"))
+        _require_amount("reward_units", task.get("reward_units"))
+        if task.get("status") not in ("open", "paid"):
+            raise ValueError(f"task {tid!r} has invalid status")
+        scope = task.get("scope")
+        if not isinstance(scope, list) or not scope:
+            raise ValueError(f"task {tid!r} scope must be a non-empty list")
+        for entry in scope:
+            _require_text("scope entry", entry)
+    for sid, sub in state["submissions"].items():
+        if not isinstance(sub, dict) or sub.get("submission_id") != sid:
+            raise ValueError(f"submission {sid!r} is malformed")
+        _require_id("submission_id", sid)
+        if sub.get("task_id") not in state["tasks"]:
+            raise ValueError(f"submission {sid!r} references unknown task")
+        _require_text("agent", sub.get("agent"))
+        _require_text("title", sub.get("title"))
+        if sub.get("status") not in ("pending", "approved", "rejected"):
+            raise ValueError(f"submission {sid!r} has invalid status")
+        if not isinstance(sub.get("proof_hash"), str) or not _HASH_RE.match(sub["proof_hash"]):
+            raise ValueError(f"submission {sid!r} has invalid proof_hash")
+    for receipt in state["receipts"]:
+        if not isinstance(receipt, dict):
+            raise ValueError("every receipt must be an object")
+    return state
+
+
 def load_state(path):
     if not os.path.exists(path):
         return new_state()
-    with open(path, "r", encoding="utf-8") as f:
-        state = json.load(f)
-    for key in ("tasks", "submissions", "receipts"):
-        if key not in state:
-            raise ValueError(f"state file {path} is missing {key!r}")
-    return state
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            state = json.load(f)
+    except json.JSONDecodeError as e:
+        raise ValueError(f"state file {path} is not valid JSON: {e}") from None
+    return validate_state(state)
 
 
 def save_state(state, path):
     tmp = path + ".tmp"
+    validate_state(state)
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2, sort_keys=True)
         f.write("\n")
+        f.flush()
+        os.fsync(f.fileno())
     os.replace(tmp, path)
 
 
-def _require_text(name, value):
+def _require_text(name, value, max_len=MAX_TEXT):
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{name} must be a non-empty string")
-    return value.strip()
+    value = value.strip()
+    if len(value) > max_len:
+        raise ValueError(f"{name} exceeds {max_len} characters")
+    return value
+
+
+def _require_id(name, value):
+    if not isinstance(value, str) or not _ID_RE.match(value):
+        raise ValueError(f"{name} must match [A-Za-z0-9][A-Za-z0-9._-]{{0,63}}")
+    return value
 
 
 def _require_amount(name, value):
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer (smallest units)")
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 < value <= MAX_UNITS:
+        raise ValueError(f"{name} must be a positive integer (smallest units, max {MAX_UNITS})")
     return value
 
 
@@ -87,8 +155,10 @@ def create_task(state, title, scope, reward_units, creator, task_id=None, now=No
     reward_units = _require_amount("reward_units", reward_units)
     if not isinstance(scope, (list, tuple)) or not scope:
         raise ValueError("scope must be a non-empty list of in-scope targets")
-    scope = [_require_text("scope entry", s) for s in scope]
-    task_id = task_id or ("task-" + uuid.uuid4().hex[:12])
+    if len(scope) > 100:
+        raise ValueError("scope must contain at most 100 targets")
+    scope = list(dict.fromkeys(_require_text("scope entry", s) for s in scope))
+    task_id = _require_id("task_id", task_id) if task_id else ("task-" + uuid.uuid4().hex[:12])
     if task_id in state["tasks"]:
         raise ValueError(f"task {task_id!r} already exists")
     task = {
@@ -113,11 +183,19 @@ def submit_finding(state, task_id, agent, title, proof_text, target=None,
     if task["status"] != "open":
         raise ValueError(f"task {task_id!r} is {task['status']}, not open")
     agent = _require_text("agent", agent)
+    if agent == task["creator"]:
+        raise ValueError("task creator cannot submit a finding to their own task")
     title = _require_text("title", title)
     if target is not None and target not in task["scope"]:
         raise ValueError(
             f"target {target!r} is out of scope for {task_id!r}: {task['scope']}")
-    submission_id = submission_id or ("sub-" + uuid.uuid4().hex[:12])
+    digest = proof_hash(proof_text)
+    for other in state["submissions"].values():
+        if (other["task_id"] == task_id and other["status"] != "rejected"
+                and hmac.compare_digest(str(other.get("proof_hash", "")), digest)):
+            raise ValueError("duplicate proof already submitted for this task")
+    submission_id = (_require_id("submission_id", submission_id) if submission_id
+                     else ("sub-" + uuid.uuid4().hex[:12]))
     if submission_id in state["submissions"]:
         raise ValueError(f"submission {submission_id!r} already exists")
     submission = {
@@ -126,7 +204,7 @@ def submit_finding(state, task_id, agent, title, proof_text, target=None,
         "agent": agent,
         "title": title,
         "target": target,
-        "proof_hash": proof_hash(proof_text),
+        "proof_hash": digest,
         "status": "pending",
         "submitted_at": _now(now),
         "reviewed_at": None,
@@ -140,7 +218,7 @@ def submit_finding(state, task_id, agent, title, proof_text, target=None,
 def verify_proof(submission, proof_text):
     """True iff proof_text hashes to the hash recorded at submission time."""
     try:
-        return proof_hash(proof_text) == submission["proof_hash"]
+        return hmac.compare_digest(proof_hash(proof_text), str(submission["proof_hash"]))
     except (ValueError, KeyError, TypeError):
         return False
 
@@ -162,7 +240,12 @@ def _review(state, submission_id, reviewer, note, now):
     if submission["status"] != "pending":
         raise ValueError(
             f"submission {submission_id!r} already {submission['status']}")
-    submission["reviewer"] = _require_text("reviewer", reviewer)
+    reviewer = _require_text("reviewer", reviewer)
+    if reviewer == submission["agent"]:
+        raise ValueError("agent cannot review their own submission")
+    if note is not None:
+        note = _require_text("note", note, max_len=2000)
+    submission["reviewer"] = reviewer
     submission["review_note"] = note
     submission["reviewed_at"] = _now(now)
     return submission
@@ -170,8 +253,17 @@ def _review(state, submission_id, reviewer, note, now):
 
 def approve(state, submission_id, reviewer, note=None, now=None):
     """Approve a pending submission and issue its chained payout receipt."""
+    pending = state["submissions"].get(submission_id)
+    if pending is None:
+        raise ValueError(f"unknown submission {submission_id!r}")
+    task = state["tasks"].get(pending["task_id"])
+    if task is None:
+        raise ValueError(f"submission {submission_id!r} references unknown task")
+    if task["status"] != "open":
+        raise ValueError(f"task {task['task_id']!r} is {task['status']}; already paid out")
+    if any(r.get("task_id") == task["task_id"] for r in state["receipts"]):
+        raise ValueError(f"task {task['task_id']!r} already has a payout receipt")
     submission = _review(state, submission_id, reviewer, note, now)
-    task = state["tasks"][submission["task_id"]]
     submission["status"] = "approved"
     task["status"] = "paid"
     prev = state["receipts"][-1]["receipt_hash"] if state["receipts"] else GENESIS
@@ -205,11 +297,23 @@ def verify_receipt(receipt):
 
 
 def verify_chain(state):
-    """Verify every receipt and the prev-hash links. Returns (ok, problems)."""
+    """Verify receipts, prev-hash links, and receipt/task/submission match.
+
+    Returns (ok, problems). Never raises on malformed input.
+    """
     problems = []
+    if not isinstance(state, dict) or not isinstance(state.get("receipts"), list):
+        return False, ["state receipts must be a list"]
+    tasks = state.get("tasks") if isinstance(state.get("tasks"), dict) else {}
+    subs = state.get("submissions") if isinstance(state.get("submissions"), dict) else {}
     prev = GENESIS
+    seen_tasks, seen_subs = set(), set()
     for i, receipt in enumerate(state["receipts"]):
         seq = i + 1
+        if not isinstance(receipt, dict):
+            problems.append(f"receipt #{seq}: not an object")
+            prev = None
+            continue
         if receipt.get("seq") != seq:
             problems.append(f"receipt #{seq}: seq field is {receipt.get('seq')!r}")
         if receipt.get("prev_receipt_hash") != prev:
@@ -217,6 +321,29 @@ def verify_chain(state):
                 f"receipt #{seq}: prev_receipt_hash does not match previous receipt")
         if not verify_receipt(receipt):
             problems.append(f"receipt #{seq}: hash mismatch (tampered or corrupt)")
+        if receipt.get("task_id") in seen_tasks:
+            problems.append(f"receipt #{seq}: second payout for task {receipt.get('task_id')!r}")
+        if receipt.get("submission_id") in seen_subs:
+            problems.append(f"receipt #{seq}: duplicate receipt for submission")
+        seen_tasks.add(receipt.get("task_id"))
+        seen_subs.add(receipt.get("submission_id"))
+        task = tasks.get(receipt.get("task_id"))
+        sub = subs.get(receipt.get("submission_id"))
+        if task is None:
+            problems.append(f"receipt #{seq}: unknown task {receipt.get('task_id')!r}")
+        if sub is None:
+            problems.append(f"receipt #{seq}: unknown submission {receipt.get('submission_id')!r}")
+        if task is not None and receipt.get("amount_units") != task.get("reward_units"):
+            problems.append(f"receipt #{seq}: amount does not match task reward")
+        if sub is not None:
+            if sub.get("status") != "approved":
+                problems.append(f"receipt #{seq}: submission is not approved")
+            if receipt.get("agent") != sub.get("agent"):
+                problems.append(f"receipt #{seq}: agent does not match submission")
+            if receipt.get("proof_hash") != sub.get("proof_hash"):
+                problems.append(f"receipt #{seq}: proof_hash does not match submission")
+            if sub.get("task_id") != receipt.get("task_id"):
+                problems.append(f"receipt #{seq}: submission belongs to another task")
         prev = receipt.get("receipt_hash")
     return (not problems, problems)
 
@@ -292,6 +419,22 @@ def main(argv=None):
         if args.cmd == "demo":
             print(json.dumps(run_demo(), indent=2))
             return 0
+        if args.cmd == "verify" and os.path.exists(args.state):
+            # Raw verify: tampered state reports INVALID (exit 1), not a
+            # load error. Other commands refuse malformed state.
+            try:
+                with open(args.state, "r", encoding="utf-8") as f:
+                    raw = json.load(f)
+            except json.JSONDecodeError as e:
+                raise ValueError(f"state file {args.state} is not valid JSON: {e}") from None
+            ok, problems = verify_chain(raw)
+            receipts = raw.get("receipts") if isinstance(raw, dict) else None
+            head = (receipts[-1].get("receipt_hash") if isinstance(receipts, list)
+                    and receipts and isinstance(receipts[-1], dict) else GENESIS)
+            print(json.dumps({"chain_valid": ok, "problems": problems,
+                              "receipts": len(receipts) if isinstance(receipts, list) else 0,
+                              "chain_head_to_anchor": head}, indent=2))
+            return 0 if ok else 1
         state = load_state(args.state)
         if args.cmd == "create-task":
             out = create_task(state, args.title, args.scope.split(","),
@@ -324,7 +467,7 @@ def main(argv=None):
         save_state(state, args.state)
         print(json.dumps(out, indent=2))
         return 0
-    except ValueError as e:
+    except (ValueError, OSError, KeyError, TypeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
 

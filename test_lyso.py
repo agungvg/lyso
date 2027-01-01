@@ -198,5 +198,91 @@ class TestStateAndCli(unittest.TestCase):
         self.assertEqual(len(result["chain_head_to_anchor"]), 64)
 
 
+class TestSecurityRegressions(unittest.TestCase):
+    """Audit 2027-01-01: double payout, self-review, dup proof, malformed state."""
+
+    def setUp(self):
+        self.state = lyso.new_state()
+        make_task(self.state)
+
+    def test_second_approval_on_paid_task_rejected(self):
+        make_submission(self.state)
+        lyso.submit_finding(self.state, "task-1", agent="agent-2", title="Other",
+                            proof_text="different proof", target="vault.example",
+                            submission_id="sub-2", now=NOW)
+        lyso.approve(self.state, "sub-1", reviewer="owner", now=NOW)
+        with self.assertRaises(ValueError):
+            lyso.approve(self.state, "sub-2", reviewer="owner", now=NOW)
+        self.assertEqual(len(self.state["receipts"]), 1)
+        self.assertEqual(self.state["submissions"]["sub-2"]["status"], "pending")
+
+    def test_agent_cannot_review_own_submission(self):
+        make_submission(self.state)
+        with self.assertRaises(ValueError):
+            lyso.approve(self.state, "sub-1", reviewer="agent-1", now=NOW)
+        self.assertEqual(self.state["submissions"]["sub-1"]["status"], "pending")
+        self.assertEqual(self.state["receipts"], [])
+
+    def test_creator_cannot_submit_to_own_task(self):
+        with self.assertRaises(ValueError):
+            lyso.submit_finding(self.state, "task-1", agent="owner", title="x",
+                                proof_text="p", target="vault.example", now=NOW)
+
+    def test_duplicate_proof_rejected_until_rejected(self):
+        make_submission(self.state)
+        with self.assertRaises(ValueError):
+            lyso.submit_finding(self.state, "task-1", agent="agent-2", title="Copy",
+                                proof_text=PROOF, target="vault.example",
+                                submission_id="sub-2", now=NOW)
+        lyso.reject(self.state, "sub-1", reviewer="owner", now=NOW)
+        sub = lyso.submit_finding(self.state, "task-1", agent="agent-2", title="Copy",
+                                  proof_text=PROOF, target="vault.example",
+                                  submission_id="sub-2", now=NOW)
+        self.assertEqual(sub["status"], "pending")
+
+    def test_bad_ids_and_oversized_inputs_rejected(self):
+        for bad in ("../etc", "__proto__", "a b"):
+            with self.assertRaises(ValueError):
+                lyso.create_task(self.state, "x", ["a"], 100, creator="o", task_id=bad)
+        with self.assertRaises(ValueError):
+            lyso.create_task(self.state, "x" * 501, ["a"], 100, creator="o")
+        with self.assertRaises(ValueError):
+            lyso.create_task(self.state, "x", ["a"], 10 ** 16, creator="o")
+        with self.assertRaises(ValueError):
+            lyso.proof_hash("x" * (lyso.MAX_PROOF + 1))
+
+    def test_verify_chain_never_crashes_on_malformed(self):
+        for bad in (None, [], {"receipts": "x"}, {"receipts": ["x"]},
+                    {"receipts": [{}]}, {"tasks": {}, "submissions": {},
+                                         "receipts": [{"seq": "<script>"}]}):
+            ok, problems = lyso.verify_chain(bad)
+            self.assertFalse(ok)
+            self.assertTrue(problems)
+
+    def test_verify_chain_cross_checks_task_and_submission(self):
+        make_submission(self.state)
+        lyso.approve(self.state, "sub-1", reviewer="owner", now=NOW)
+        for mutate in (
+                lambda s: s["tasks"]["task-1"].update(reward_units=1),
+                lambda s: s["submissions"]["sub-1"].update(status="pending"),
+                lambda s: s["submissions"]["sub-1"].update(agent="mallory"),
+                lambda s: s["receipts"].append(dict(s["receipts"][0], seq=2))):
+            tampered = copy.deepcopy(self.state)
+            mutate(tampered)
+            ok, problems = lyso.verify_chain(tampered)
+            self.assertFalse(ok, problems)
+
+    def test_load_state_rejects_malformed(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "state.json")
+            for payload in ('[]', '{"tasks": [], "submissions": {}, "receipts": []}',
+                            'not json', '{"version": 99, "tasks": {},'
+                            ' "submissions": {}, "receipts": []}'):
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(payload)
+                with self.assertRaises(ValueError):
+                    lyso.load_state(path)
+
+
 if __name__ == "__main__":
     unittest.main()

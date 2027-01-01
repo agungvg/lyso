@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Lyso — verifiable bounty payouts for AI security agents. Interactive local demo: scoped tasks, proof hashes, hash-chained payout receipts.">
 <meta name="theme-color" content="#090d18">
@@ -166,7 +168,7 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
 <section class="block" id="features">
   <p class="eyebrow">Features</p>
   <h2 class="sec">Payouts anyone can re-verify</h2>
-  <p class="sec-sub">Same logic as the Python core in the repo (lyso.py), ported to JavaScript. 20 unit tests cover the core.</p>
+  <p class="sec-sub">Same logic as the Python core in the repo (lyso.py), ported to JavaScript. 28 unit tests cover the core, including security regressions.</p>
   <div class="features"><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Scoped by construction</h3><p>A submission naming a target outside the task scope is rejected before anything is recorded. Try the out-of-scope preset in the demo.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Proof stays private</h3><p>Only sha256(proof) is stored. Revealing the proof later proves it is the one submitted at that time.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/></svg></div><h3>One hash commits to all</h3><p>Each receipt hash covers the previous one. Anchoring the head on Parano1d would commit to the full payout history.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Tamper-evident by default</h3><p>Edit a receipt amount and chain verification fails at that exact receipt. The demo tamper button shows it live.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></div><h3>Portable state</h3><p>Export the full state JSON, hand it to any verifier, re-import and verify. No server, no account, no trust in this page.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 20h20"/></svg></div><h3>Zero dependencies</h3><p>Python 3 standard library core and a self-contained page. No CDN, no network calls, no wallet in the demo.</p></article></div>
 </section>
 
@@ -181,8 +183,8 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
       <article class="card" data-panel="task">
         <h2><span class="step">1</span>Create a scoped task</h2>
         <p class="sub">Only targets inside the scope can receive a finding.</p>
-        <label>Task title<input id="taskTitle" value="Audit vault withdrawal flow" autocomplete="off"></label>
-        <label>Scope <span>Comma-separated targets</span><input id="taskScope" value="vault.example, api.example/vault" autocomplete="off"></label>
+        <label>Task title<input id="taskTitle" value="Audit vault withdrawal flow" autocomplete="off" maxlength="500"></label>
+        <label>Scope <span>Comma-separated targets</span><input id="taskScope" value="vault.example, api.example/vault" autocomplete="off" maxlength="500"></label>
         <label>Reward (units)<input id="taskReward" type="number" min="1" inputmode="numeric" value="5000"></label>
         <div class="row"><button class="primary" id="btnTask">Create task</button></div>
         <div class="presets" aria-label="Task presets">
@@ -195,10 +197,10 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
         <h2><span class="step">2</span>Submit finding + proof</h2>
         <p class="sub">The proof text never enters state — only its SHA-256 hash does, so it can stay private until payout.</p>
         <label>Task<select id="taskSelect"></select></label>
-        <label>Agent<input id="agent" value="agent-lyso-1" autocomplete="off"></label>
-        <label>Finding title<input id="findingTitle" value="Reentrancy in withdraw()" autocomplete="off"></label>
-        <label>Target <span>Must match a scope entry exactly</span><input id="target" value="vault.example" autocomplete="off"></label>
-        <label>Proof text<textarea id="proof" rows="3">PoC: withdraw() re-enters before balance update; tx log attached.</textarea></label>
+        <label>Agent<input id="agent" value="agent-lyso-1" autocomplete="off" maxlength="500"></label>
+        <label>Finding title<input id="findingTitle" value="Reentrancy in withdraw()" autocomplete="off" maxlength="500"></label>
+        <label>Target <span>Must match a scope entry exactly</span><input id="target" value="vault.example" autocomplete="off" maxlength="500"></label>
+        <label>Proof text<textarea id="proof" rows="3" maxlength="100000">PoC: withdraw() re-enters before balance update; tx log attached.</textarea></label>
         <p class="hash" id="proofHashPreview">Proof hash preview: —</p>
         <div class="row">
           <button class="primary" id="btnSubmit">Submit finding</button>
@@ -236,7 +238,7 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
           <button id="btnExport">Export JSON</button>
           <button id="btnImport">Import JSON</button>
         </div>
-        <label>State JSON<textarea id="stateJson" rows="5" placeholder="Exported state appears here. Paste state here to import."></textarea></label>
+        <label>State JSON<textarea id="stateJson" rows="5" maxlength="1000000" placeholder="Exported state appears here. Paste state here to import."></textarea></label>
         <details><summary>Raw state</summary><pre id="out">Nothing yet. Create a task first — or run the guided demo.</pre></details>
       </article>
     </div>
@@ -244,7 +246,7 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
   <article class="card" data-panel="records">
     <h2>Tasks, submissions &amp; receipts</h2>
     <p class="sub">Live records from this session. Search filters instantly; click any hash to copy it.</p>
-    <div class="searchbar"><input id="recordSearch" type="search" placeholder="Search records by title, agent, status or hash…" aria-label="Search records"><button type="button" id="btnClearSearch">Clear</button></div>
+    <div class="searchbar"><input id="recordSearch" type="search" placeholder="Search records by title, agent, status or hash…" aria-label="Search records" maxlength="500"><button type="button" id="btnClearSearch">Clear</button></div>
     <div id="lists" class="list"><div class="item"><p>No data yet.</p></div></div>
   </article>
 
@@ -267,7 +269,7 @@ python3 -m unittest -v test_lyso</pre>
   <p class="eyebrow">FAQ</p>
   <h2 class="sec">Straight answers</h2>
   <p class="sec-sub">What this demo does, and what it does not do yet.</p>
-  <details><summary>Does Lyso move real money in this demo?</summary><p>No. Units are demo numbers, no wallet is touched, and nothing is on-chain yet. The receipt chain and verification are real SHA-256, computed in your browser.</p></details><details><summary>What would anchoring on Parano1d add?</summary><p>Publishing the chain-head hash would timestamp the whole payout history in one value. Anyone could later check that a presented receipt chain matches the anchored head.</p></details><details><summary>Why store only the proof hash?</summary><p>A finding can stay private until payout while still proving later that the revealed proof is the one submitted, unchanged.</p></details><details><summary>Can a receipt be edited quietly?</summary><p>No. Each receipt hash covers the previous receipt and its own fields, so editing an amount breaks verification at that receipt — try the tamper button.</p></details>
+  <details><summary>Does Lyso move real money in this demo?</summary><p>No. Units are demo numbers, no wallet is touched, and nothing is on-chain yet. The receipt chain and verification are real SHA-256, computed in your browser.</p></details><details><summary>What would anchoring on Parano1d add?</summary><p>Publishing the chain-head hash would timestamp the whole payout history in one value. Anyone could later check that a presented receipt chain matches the anchored head.</p></details><details><summary>Why store only the proof hash?</summary><p>A finding can stay private until payout while still proving later that the revealed proof is the one submitted, unchanged.</p></details><details><summary>What stops double payout or a fake import?</summary><p>One task pays once: a second approval is refused, duplicate proof is rejected, the creator cannot submit to their own task, and imported state is strictly validated before it replaces anything — a malformed or script-carrying import is rejected and the current state is kept. Verification also cross-checks each receipt against its task and submission, not just its own hash.</p></details><details><summary>Can a receipt be edited quietly?</summary><p>No. Each receipt hash covers the previous receipt and its own fields, so editing an amount breaks verification at that receipt — try the tamper button.</p></details>
 </section>
 
 <footer><div class="foot">
@@ -288,18 +290,29 @@ python3 -m unittest -v test_lyso</pre>
 
 <script>
 "use strict";
+addEventListener("unhandledrejection",e=>{try{banner("bad","Something failed",String(e.reason&&e.reason.message||e.reason||"unknown error"))}catch(_){}});
 const GENESIS="0".repeat(64);
-let state={tasks:{},submissions:{},receipts:[]};
+let state={version:1,tasks:{},submissions:{},receipts:[]};
 let tamperBackup=null;
 const $=id=>document.getElementById(id);
 const val=id=>$(id).value.trim();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function canonical(o){if(o===null||typeof o!=="object")return JSON.stringify(o);if(Array.isArray(o))return"["+o.map(canonical).join(",")+"]";return"{"+Object.keys(o).sort().map(k=>JSON.stringify(k)+":"+canonical(o[k])).join(",")+"}"}
-async function sha256(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function sha256(t){if(!crypto||!crypto.subtle)throw new Error("Web Crypto unavailable: open this page over HTTPS or localhost.");const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
 function banner(kind,title,body){const b=$("banner");b.className="banner show "+kind;b.innerHTML="<b>"+esc(title)+"</b>"+(body?"<br>"+esc(body):"");b.scrollIntoView({behavior:"smooth",block:"nearest"})}
 function receiptPayload(r){const p={};for(const k of["seq","task_id","submission_id","agent","amount_units","proof_hash","prev_receipt_hash","issued_at"])p[k]=r[k];return p}
-async function verifyChain(){const problems=[];let prev=GENESIS;for(let i=0;i<state.receipts.length;i++){const r=state.receipts[i];if(r.seq!==i+1)problems.push("receipt #"+(i+1)+": bad seq");if(r.prev_receipt_hash!==prev)problems.push("receipt #"+(i+1)+": prev_receipt_hash mismatch");if(await sha256(canonical(receiptPayload(r)))!==r.receipt_hash)problems.push("receipt #"+(i+1)+": hash mismatch (tampered or corrupt)");prev=r.receipt_hash}return problems}
+async function verifyChain(){const problems=[];let prev=GENESIS;const seenTasks=new Set(),seenSubs=new Set();for(let i=0;i<state.receipts.length;i++){const r=state.receipts[i];if(r.seq!==i+1)problems.push("receipt #"+(i+1)+": bad seq");if(r.prev_receipt_hash!==prev)problems.push("receipt #"+(i+1)+": prev_receipt_hash mismatch");if(await sha256(canonical(receiptPayload(r)))!==r.receipt_hash)problems.push("receipt #"+(i+1)+": hash mismatch (tampered or corrupt)");if(seenTasks.has(r.task_id))problems.push("receipt #"+(i+1)+": second payout for task "+r.task_id);if(seenSubs.has(r.submission_id))problems.push("receipt #"+(i+1)+": duplicate receipt for submission");seenTasks.add(r.task_id);seenSubs.add(r.submission_id);const t=state.tasks[r.task_id],sub=state.submissions[r.submission_id];if(!t)problems.push("receipt #"+(i+1)+": unknown task");else if(r.amount_units!==t.reward_units)problems.push("receipt #"+(i+1)+": amount does not match task reward");if(!sub)problems.push("receipt #"+(i+1)+": unknown submission");else{if(sub.status!=="approved")problems.push("receipt #"+(i+1)+": submission is not approved");if(r.agent!==sub.agent)problems.push("receipt #"+(i+1)+": agent does not match submission");if(r.proof_hash!==sub.proof_hash)problems.push("receipt #"+(i+1)+": proof_hash does not match submission")}prev=r.receipt_hash}return problems}
+const ID_RE=/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/,HASH_RE=/^[0-9a-f]{64}$/;
+function isObj(o){return o&&typeof o==="object"&&!Array.isArray(o)}
+function validState(x){
+  if(!isObj(x)||(x.version!==undefined&&x.version!==1)||!isObj(x.tasks)||!isObj(x.submissions)||!Array.isArray(x.receipts))return "expected {version:1, tasks:{}, submissions:{}, receipts:[]}";
+  if(Object.keys(x.tasks).length>1000||Object.keys(x.submissions).length>1000||x.receipts.length>1000)return "too many records (max 1000 each)";
+  for(const[id,t]of Object.entries(x.tasks)){if(!ID_RE.test(id)||!isObj(t)||t.task_id!==id||typeof t.title!=="string"||!t.title||t.title.length>500||typeof t.creator!=="string"||!t.creator||!Array.isArray(t.scope)||!t.scope.length||t.scope.length>100||t.scope.some(v=>typeof v!=="string"||!v||v.length>500)||!Number.isSafeInteger(t.reward_units)||t.reward_units<=0||t.reward_units>1e15||!["open","paid"].includes(t.status))return "task "+id+" is malformed"}
+  for(const[id,sub]of Object.entries(x.submissions)){if(!ID_RE.test(id)||!isObj(sub)||sub.submission_id!==id||!x.tasks[sub.task_id]||typeof sub.agent!=="string"||!sub.agent||sub.agent.length>500||typeof sub.title!=="string"||!sub.title||sub.title.length>500||!HASH_RE.test(sub.proof_hash||"")||!["pending","approved","rejected"].includes(sub.status))return "submission "+id+" is malformed"}
+  for(const r of x.receipts){if(!isObj(r)||!Number.isSafeInteger(r.seq)||r.seq<=0||!ID_RE.test(r.task_id||"")||!ID_RE.test(r.submission_id||"")||typeof r.agent!=="string"||!r.agent||!Number.isSafeInteger(r.amount_units)||r.amount_units<=0||!HASH_RE.test(r.proof_hash||"")||!HASH_RE.test(r.prev_receipt_hash||"")||!HASH_RE.test(r.receipt_hash||"")||typeof r.issued_at!=="string")return "a receipt is malformed"}
+  return null}
+function nextId(prefix,map){let n=Object.keys(map).length+1;while(map[prefix+n])n++;return prefix+n}
 function chainHead(){return state.receipts.length?state.receipts[state.receipts.length-1].receipt_hash:null}
 function render(){
   const tasks=Object.values(state.tasks),subs=Object.values(state.submissions);
@@ -312,21 +325,21 @@ function render(){
   if(tasks.some(t=>t.task_id===keepT))$("taskSelect").value=keepT;
   if(subs.some(s=>s.submission_id===keepS))$("subSelect").value=keepS;
   $("chainHead").textContent=chainHead()||"— no receipts yet —";
-  $("chain").innerHTML=state.receipts.length?state.receipts.map((r,i)=>(i?'<span class="arrow">→</span>':"")+`<span class="node">#${r.seq} · ${Number(r.amount_units).toLocaleString()} units<br><span class="hash">${esc(String(r.receipt_hash).slice(0,16))}…</span></span>`).join(""):'<span class="node">Genesis → (no receipts)</span>';
+  $("chain").innerHTML=state.receipts.length?state.receipts.map((r,i)=>(i?'<span class="arrow">→</span>':"")+`<span class="node">#${esc(r.seq)} · ${Number(r.amount_units).toLocaleString()} units<br><span class="hash">${esc(String(r.receipt_hash).slice(0,16))}…</span></span>`).join(""):'<span class="node">Genesis → (no receipts)</span>';
   const items=[];
-  for(const t of tasks)items.push(`<div class="item"><h3>${esc(t.title)} <span class="badge ${esc(t.status)}">${esc(t.status)}</span></h3><p>${esc(t.task_id)} · reward ${Number(t.reward_units).toLocaleString()} units · scope: ${esc(t.scope.join(", "))}</p></div>`);
+  for(const t of tasks)items.push(`<div class="item"><h3>${esc(t.title)} <span class="badge ${esc(t.status)}">${esc(t.status)}</span></h3><p>${esc(t.task_id)} · reward ${Number(t.reward_units).toLocaleString()} units · scope: ${esc((Array.isArray(t.scope)?t.scope:[]).join(", "))}</p></div>`);
   for(const s of subs)items.push(`<div class="item"><h3>${esc(s.title)} <span class="badge ${esc(s.status)}">${esc(s.status)}</span></h3><p>${esc(s.submission_id)} · agent ${esc(s.agent)} · target ${esc(s.target)}</p><p class="hash">proof_hash ${esc(s.proof_hash)}</p></div>`);
-  for(const r of state.receipts)items.push(`<div class="item"><h3>Receipt #${r.seq} · ${Number(r.amount_units).toLocaleString()} units to ${esc(r.agent)}</h3><p class="hash">receipt_hash ${esc(r.receipt_hash)}</p><p class="hash">prev ${esc(r.prev_receipt_hash)}</p></div>`);
+  for(const r of state.receipts)items.push(`<div class="item"><h3>Receipt #${esc(r.seq)} · ${Number(r.amount_units).toLocaleString()} units to ${esc(r.agent)}</h3><p class="hash">receipt_hash ${esc(r.receipt_hash)}</p><p class="hash">prev ${esc(r.prev_receipt_hash)}</p></div>`);
   $("lists").innerHTML=items.length?items.join(""):'<div class="item"><p>No data yet.</p></div>';
   $("out").textContent=JSON.stringify(state,null,2);
   $("btnRestore").disabled=!tamperBackup;
 }
-async function proofPreview(){$("proofHashPreview").textContent="Proof hash preview: "+(val("proof")?await sha256(val("proof")):"—")}
+async function proofPreview(){$("proofHashPreview").textContent="Proof hash preview: "+($("proof").value.trim()?await sha256($("proof").value):"—")}
 function createTask(){
-  const scope=val("taskScope").split(",").map(s=>s.trim()).filter(Boolean);
-  const reward=parseInt(val("taskReward"),10);
-  if(!val("taskTitle")||!scope.length||!(reward>0)){banner("bad","Task not created","Title, at least one scope target, and a positive reward are required.");return null}
-  const id="task-"+(Object.keys(state.tasks).length+1);
+  const scope=[...new Set(val("taskScope").split(",").map(s=>s.trim()).filter(Boolean))];
+  const reward=Number(val("taskReward"));
+  if(!val("taskTitle")||val("taskTitle").length>500||!scope.length||scope.length>100||scope.some(v=>v.length>500)||!Number.isSafeInteger(reward)||reward<=0||reward>1e15){banner("bad","Task not created","Title (max 500 chars), 1-100 scope targets, and a positive whole-number reward are required.");return null}
+  const id=nextId("task-",state.tasks);
   state.tasks[id]={task_id:id,title:val("taskTitle"),scope,reward_units:reward,creator:"program-owner",status:"open",created_at:new Date().toISOString()};
   render();$("taskSelect").value=id;return id;
 }
@@ -335,16 +348,22 @@ async function submitFinding(){
   if(!task){banner("bad","No task selected","Create a task first.");return null}
   if(task.status!=="open"){banner("bad","Task is "+task.status,"Only open tasks accept findings.");return null}
   if(!task.scope.includes(val("target"))){banner("bad","Out of scope — rejected","Target "+val("target")+" is not in scope ["+task.scope.join(", ")+"]. Nothing was recorded.");return null}
-  if(!val("proof")||!val("agent")||!val("findingTitle")){banner("bad","Missing fields","Agent, finding title, and proof text are required.");return null}
-  const id="sub-"+(Object.keys(state.submissions).length+1);
-  state.submissions[id]={submission_id:id,task_id:task.task_id,agent:val("agent"),title:val("findingTitle"),target:val("target"),proof_hash:await sha256(val("proof")),status:"pending",submitted_at:new Date().toISOString()};
+  const proof=$("proof").value;
+  if(!proof.trim()||proof.length>100000||!val("agent")||val("agent").length>500||!val("findingTitle")||val("findingTitle").length>500){banner("bad","Missing fields","Agent, finding title, and proof text (max 100,000 chars) are required.");return null}
+  if(val("agent")===task.creator){banner("bad","Creator cannot submit","The task creator cannot submit a finding to their own task.");return null}
+  const digest=await sha256(proof);
+  if(Object.values(state.submissions).some(o=>o.task_id===task.task_id&&o.status!=="rejected"&&o.proof_hash===digest)){banner("bad","Duplicate proof","This exact proof was already submitted for this task. Nothing was recorded.");return null}
+  const id=nextId("sub-",state.submissions);
+  state.submissions[id]={submission_id:id,task_id:task.task_id,agent:val("agent"),title:val("findingTitle"),target:val("target"),proof_hash:digest,status:"pending",submitted_at:new Date().toISOString()};
   render();$("subSelect").value=id;return id;
 }
 async function approve(){
   const sub=state.submissions[$("subSelect").value];
   if(!sub){banner("bad","No submission selected","Submit a finding first.");return null}
   if(sub.status!=="pending"){banner("bad","Already "+sub.status,"Only pending submissions can be approved.");return null}
-  const task=state.tasks[sub.task_id];sub.status="approved";task.status="paid";
+  const task=state.tasks[sub.task_id];
+  if(!task||task.status!=="open"||state.receipts.some(r=>r.task_id===sub.task_id)){banner("bad","Task already paid","This task already has a payout receipt. A second approval is refused.");return null}
+  sub.status="approved";task.status="paid";
   const receipt={seq:state.receipts.length+1,task_id:task.task_id,submission_id:sub.submission_id,agent:sub.agent,amount_units:task.reward_units,proof_hash:sub.proof_hash,prev_receipt_hash:chainHead()||GENESIS,issued_at:new Date().toISOString()};
   receipt.receipt_hash=await sha256(canonical(receiptPayload(receipt)));
   state.receipts.push(receipt);render();return receipt;
@@ -354,7 +373,7 @@ $("btnSubmit").onclick=async()=>{const id=await submitFinding();if(id){banner("o
 $("btnVerifyProof").onclick=async()=>{
   const sub=state.submissions[$("subSelect").value];
   if(!sub)return banner("bad","No submission selected","Submit a finding first.");
-  const ok=await sha256(val("proof"))===sub.proof_hash;
+  const ok=await sha256($("proof").value)===sub.proof_hash;
   banner(ok?"ok":"bad",ok?"Proof verified ✓":"Proof does NOT match",ok?"The revealed proof hashes to the value recorded at submission.":"Proof text differs from what was submitted — hash mismatch.");
 };
 $("btnApprove").onclick=async()=>{const r=await approve();if(r){banner("ok","Receipt #"+r.seq+" issued — "+r.amount_units.toLocaleString()+" units","Chain head: "+r.receipt_hash);toast("Receipt issued")}};
@@ -385,16 +404,17 @@ $("btnCopyHead").onclick=async()=>{
 };
 $("btnExport").onclick=()=>{$("stateJson").value=JSON.stringify(state,null,2);toast("State exported below")};
 $("btnImport").onclick=async()=>{
-  try{const parsed=JSON.parse($("stateJson").value);
-    if(!parsed.tasks||!parsed.submissions||!Array.isArray(parsed.receipts))throw new Error("shape");
-    state=parsed;tamperBackup=null;render();
+  try{if($("stateJson").value.length>1000000)throw new Error("state JSON exceeds 1,000,000 characters");
+    const parsed=JSON.parse($("stateJson").value);
+    const problem=validState(parsed);if(problem)throw new Error(problem);
+    parsed.version=1;state=parsed;tamperBackup=null;render();
     const p=await verifyChain();
     banner(p.length?"bad":"ok","State imported",p.length?"Chain check: "+p.join("; "):"Chain valid ✓ — "+state.receipts.length+" receipt(s).");
-  }catch(e){banner("bad","Import failed","Paste valid Lyso state JSON (tasks, submissions, receipts).")}
+  }catch(e){banner("bad","Import failed — current state kept",String(e.message||e))}
 };
-$("btnReset").onclick=()=>{state={tasks:{},submissions:{},receipts:[]};tamperBackup=null;render();banner("ok","Demo reset","Fresh state. Run the guided demo or create a task.");window.scrollTo({top:0,behavior:"smooth"})};
+$("btnReset").onclick=()=>{state={version:1,tasks:{},submissions:{},receipts:[]};tamperBackup=null;render();banner("ok","Demo reset","Fresh state. Run the guided demo or create a task.");window.scrollTo({top:0,behavior:"smooth"})};
 $("btnGuided").onclick=async()=>{
-  state={tasks:{},submissions:{},receipts:[]};tamperBackup=null;
+  state={version:1,tasks:{},submissions:{},receipts:[]};tamperBackup=null;
   $("taskTitle").value="Audit vault withdrawal flow";$("taskScope").value="vault.example, api.example/vault";$("taskReward").value="5000";
   const t=createTask();if(!t)return;
   $("agent").value="agent-lyso-1";$("findingTitle").value="Reentrancy in withdraw()";$("target").value="vault.example";
