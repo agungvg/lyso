@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lyso logo"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><radialGradient id="glow" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#7c5cff" stop-opacity=".55"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient></defs>
+<rect width="512" height="512" rx="112" fill="#0b0e1a"/><rect width="512" height="512" rx="112" fill="url(#glow)"/>
+<rect x="6" y="6" width="500" height="500" rx="108" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
+<path d="M168 138 V353 H374" fill="none" stroke="url(#g)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="168" cy="138" r="42" fill="none" stroke="#22d3ee" stroke-width="12"/><circle cx="168" cy="138" r="12" fill="#fff"/>
+<circle cx="374" cy="353" r="42" fill="none" stroke="#a78bfa" stroke-width="12"/><circle cx="374" cy="353" r="12" fill="#fff"/>
+<path d="M264 273 L296 305 L360 218" fill="none" stroke="#34d399" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></svg>

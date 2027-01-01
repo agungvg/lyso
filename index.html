@@ -6,7 +6,10 @@
 <meta name="description" content="Lyso — verifiable bounty payouts for AI security agents. Interactive local demo: scoped tasks, proof hashes, hash-chained payout receipts.">
 <meta name="theme-color" content="#0b0e1a">
 <title>Lyso — Verifiable Bounty Payouts for AI Security Agents</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c5cff'/%3E%3Cpath d='M20 14v30h24v6H14V14z' fill='white'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/logo.png">
+<meta property="og:image" content="https://agungvg.github.io/lyso/assets/cover.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#0b0e1a;--bg2:#11162a;--card:#151b33;--card2:#1a2140;--line:#2a3358;--text:#eef1ff;--muted:#a7b0d6;--accent:#7c5cff;--accent2:#22d3ee;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--radius:18px;--shadow:0 18px 50px rgba(0,0,0,.45)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -16,7 +19,7 @@ a{color:var(--accent2)}code{font-family:ui-monospace,SFMono-Regular,Menlo,monosp
 header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(11,14,26,.78);border-bottom:1px solid var(--line)}
 .nav{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
 .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;flex:none}
-.brand{font-weight:800;letter-spacing:.02em}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.logo{object-fit:cover}.brand{font-weight:800;letter-spacing:.02em}.brand small{display:block;font-weight:500;color:var(--muted);font-size:12px}
 .nav nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .nav nav a{color:var(--muted);text-decoration:none;padding:9px 12px;border-radius:999px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}
 .nav nav a:hover{color:var(--text);background:var(--card)}
@@ -76,7 +79,7 @@ footer{color:var(--muted);font-size:14px;padding:28px 0 8px;border-top:1px solid
 </head>
 <body>
 <header><div class="nav">
-  <div class="logo" aria-hidden="true">L</div>
+  <img class="logo" src="assets/logo.svg" alt="Lyso logo" width="38" height="38">
   <div class="brand">Lyso<small>Finance &amp; Payments · Parano1d</small></div>
   <nav aria-label="Sections">
     <a href="#demo">Live demo</a><a href="#how">How it works</a>

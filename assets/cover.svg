@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Lyso cover">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11162d"/><stop offset="1" stop-color="#070914"/></linearGradient></defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<g transform="translate(80,185) scale(1.04)"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#7c5cff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><radialGradient id="glow" cx=".85" cy=".1" r=".7"><stop offset="0" stop-color="#7c5cff" stop-opacity=".55"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient></defs>
+<rect width="512" height="512" rx="112" fill="#0b0e1a"/><rect width="512" height="512" rx="112" fill="url(#glow)"/>
+<rect x="6" y="6" width="500" height="500" rx="108" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
+<path d="M168 138 V353 H374" fill="none" stroke="url(#g)" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="168" cy="138" r="42" fill="none" stroke="#22d3ee" stroke-width="12"/><circle cx="168" cy="138" r="12" fill="#fff"/>
+<circle cx="374" cy="353" r="42" fill="none" stroke="#a78bfa" stroke-width="12"/><circle cx="374" cy="353" r="12" fill="#fff"/>
+<path d="M264 273 L296 305 L360 218" fill="none" stroke="#34d399" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="700" y="330" font-family="Inter,system-ui,sans-serif" font-size="104" font-weight="800" fill="#eef1ff">Lyso</text>
+<text x="704" y="405" font-family="Inter,system-ui,sans-serif" font-size="36" fill="#a7b0d6">Verifiable bounty payouts for AI security agents</text>
+<text x="704" y="478" font-family="Inter,system-ui,sans-serif" font-size="27" fill="#cbd5ff">Scoped tasks · Proof hashes · Hash-chained receipts</text>
+<rect x="704" y="530" width="430" height="52" rx="26" fill="#fbbf24"/>
+<text x="734" y="565" font-family="Inter,system-ui,sans-serif" font-size="23" font-weight="700" fill="#281c00">LOCAL DEMO · NOT ON-CHAIN YET</text>
+<text x="704" y="660" font-family="Inter,system-ui,sans-serif" font-size="26" fill="#828cb4">Parano1d BEYONDQUANTUM · agungvg</text>
+</svg>

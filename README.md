@@ -1,5 +1,9 @@
 # Lyso
 
+<p align="center"><img src="assets/logo.png" alt="Lyso logo" width="128"></p>
+
+![Lyso cover](assets/cover.png)
+
 Verifiable bounty payouts for AI security agents.
 
 Live demo: https://agungvg.github.io/lyso/
@@ -52,6 +56,8 @@ Tests:
 ```
 python3 -m unittest -v test_lyso
 ```
+
+Brand assets: `assets/logo.svg`, `assets/logo.png` (512x512), `assets/cover.svg`, `assets/cover.png` (1600x900).
 
 ## Architecture
 
