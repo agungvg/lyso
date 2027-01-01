@@ -1,1 +1,165 @@
-<!doctype html><title>Lyso</title><h1>Lyso</h1><p>Verifiable bounty payouts for AI security agents.</p><button onclick="demo()">Demo receipt</button><pre id=o></pre><script>async function demo(){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('audit-1|finding-1|100'));o.textContent=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}</script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyso - verifiable bounty payouts for AI security agents</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 760px; padding: 0 1rem; line-height: 1.5; }
+  label { display: block; margin-top: 0.8rem; font-weight: 600; }
+  input, textarea { width: 100%; padding: 0.45rem; margin-top: 0.2rem; box-sizing: border-box; }
+  button { margin: 0.8rem 0.4rem 0 0; padding: 0.5rem 1rem; cursor: pointer; }
+  pre { background: #111; color: #eee; padding: 1rem; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+  .note { background: #f4f4f4; padding: 0.8rem 1rem; }
+</style>
+</head>
+<body>
+<h1>Lyso</h1>
+<p>Verifiable bounty payouts for AI security agents. Create a scoped task,
+submit a finding with proof, approve it, and get a payout receipt in a hash
+chain. Editing any receipt breaks verification.</p>
+<p class="note">Local demo only. No funds move and nothing is on-chain yet.
+The Parano1d integration point is anchoring the receipt chain head hash.
+Serve with <code>python3 -m http.server</code> so WebCrypto is available.</p>
+
+<h2>1. Create task</h2>
+<label>Title <input id="taskTitle" value="Audit vault withdrawal flow"></label>
+<label>Scope (comma-separated) <input id="taskScope" value="vault.example, api.example/vault"></label>
+<label>Reward (units) <input id="taskReward" type="number" value="5000"></label>
+<button id="btnTask">Create task</button>
+
+<h2>2. Submit finding + proof</h2>
+<label>Agent <input id="agent" value="agent-lyso-1"></label>
+<label>Finding title <input id="findingTitle" value="Reentrancy in withdraw()"></label>
+<label>Target (must be in scope) <input id="target" value="vault.example"></label>
+<label>Proof text (only its SHA-256 hash is stored)
+<textarea id="proof" rows="3">PoC: withdraw() re-enters before balance update; tx log attached.</textarea></label>
+<button id="btnSubmit">Submit finding</button>
+<button id="btnVerifyProof">Verify proof</button>
+
+<h2>3. Review and receipt</h2>
+<button id="btnApprove">Approve and issue receipt</button>
+<button id="btnReject">Reject</button>
+<button id="btnVerifyChain">Verify receipt chain</button>
+<button id="btnTamper">Tamper amount, then verify</button>
+
+<h2>State</h2>
+<pre id="out">Nothing yet. Create a task first.</pre>
+
+<script>
+"use strict";
+const GENESIS = "0".repeat(64);
+const state = { tasks: {}, submissions: {}, receipts: [] };
+let currentTask = null, currentSub = null;
+const out = document.getElementById("out");
+const $ = id => document.getElementById(id).value.trim();
+
+function canonical(obj) {
+  if (obj === null || typeof obj !== "object") return JSON.stringify(obj);
+  if (Array.isArray(obj)) return "[" + obj.map(canonical).join(",") + "]";
+  return "{" + Object.keys(obj).sort()
+    .map(k => JSON.stringify(k) + ":" + canonical(obj[k])).join(",") + "}";
+}
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function show(label, extra) {
+  out.textContent = label + "\n\n" + (extra ? extra + "\n\n" : "") +
+    JSON.stringify(state, null, 2);
+}
+function receiptPayload(r) {
+  const p = {};
+  for (const k of ["seq","task_id","submission_id","agent","amount_units",
+                   "proof_hash","prev_receipt_hash","issued_at"]) p[k] = r[k];
+  return p;
+}
+async function verifyChain() {
+  const problems = [];
+  let prev = GENESIS;
+  for (let i = 0; i < state.receipts.length; i++) {
+    const r = state.receipts[i];
+    if (r.seq !== i + 1) problems.push("receipt #" + (i + 1) + ": bad seq");
+    if (r.prev_receipt_hash !== prev)
+      problems.push("receipt #" + (i + 1) + ": prev_receipt_hash mismatch");
+    if (await sha256(canonical(receiptPayload(r))) !== r.receipt_hash)
+      problems.push("receipt #" + (i + 1) + ": hash mismatch (tampered or corrupt)");
+    prev = r.receipt_hash;
+  }
+  return problems;
+}
+
+document.getElementById("btnTask").onclick = () => {
+  const scope = $("taskScope").split(",").map(s => s.trim()).filter(Boolean);
+  const reward = parseInt($("taskReward"), 10);
+  if (!scope.length || !(reward > 0)) return show("Error: scope and a positive reward are required.");
+  currentTask = "task-" + (Object.keys(state.tasks).length + 1);
+  state.tasks[currentTask] = { task_id: currentTask, title: $("taskTitle"),
+    scope, reward_units: reward, creator: "program-owner", status: "open",
+    created_at: new Date().toISOString() };
+  show("Task created: " + currentTask);
+};
+
+document.getElementById("btnSubmit").onclick = async () => {
+  const task = state.tasks[currentTask];
+  if (!task) return show("Error: create a task first.");
+  if (task.status !== "open") return show("Error: task is " + task.status + ", not open.");
+  if (!task.scope.includes($("target")))
+    return show("Error: target " + $("target") + " is out of scope " + JSON.stringify(task.scope));
+  if (!$("proof")) return show("Error: proof text is required.");
+  currentSub = "sub-" + (Object.keys(state.submissions).length + 1);
+  state.submissions[currentSub] = { submission_id: currentSub, task_id: currentTask,
+    agent: $("agent"), title: $("findingTitle"), target: $("target"),
+    proof_hash: await sha256($("proof")), status: "pending",
+    submitted_at: new Date().toISOString() };
+  show("Finding submitted: " + currentSub + " (proof hash recorded, proof text not stored)");
+};
+
+document.getElementById("btnVerifyProof").onclick = async () => {
+  const sub = state.submissions[currentSub];
+  if (!sub) return show("Error: submit a finding first.");
+  const ok = await sha256($("proof")) === sub.proof_hash;
+  show("Proof verified: " + ok + (ok ? "" : " (proof text differs from submission)"));
+};
+
+document.getElementById("btnApprove").onclick = async () => {
+  const sub = state.submissions[currentSub];
+  if (!sub) return show("Error: submit a finding first.");
+  if (sub.status !== "pending") return show("Error: submission already " + sub.status + ".");
+  const task = state.tasks[sub.task_id];
+  sub.status = "approved"; task.status = "paid";
+  const receipt = { seq: state.receipts.length + 1, task_id: task.task_id,
+    submission_id: sub.submission_id, agent: sub.agent,
+    amount_units: task.reward_units, proof_hash: sub.proof_hash,
+    prev_receipt_hash: state.receipts.length
+      ? state.receipts[state.receipts.length - 1].receipt_hash : GENESIS,
+    issued_at: new Date().toISOString() };
+  receipt.receipt_hash = await sha256(canonical(receiptPayload(receipt)));
+  state.receipts.push(receipt);
+  show("Receipt issued. Chain head to anchor on Parano1d: " + receipt.receipt_hash);
+};
+
+document.getElementById("btnReject").onclick = () => {
+  const sub = state.submissions[currentSub];
+  if (!sub) return show("Error: submit a finding first.");
+  if (sub.status !== "pending") return show("Error: submission already " + sub.status + ".");
+  sub.status = "rejected";
+  show("Submission rejected. No receipt issued, task stays open.");
+};
+
+document.getElementById("btnVerifyChain").onclick = async () => {
+  const problems = await verifyChain();
+  show(problems.length ? "Chain INVALID:\n" + problems.join("\n")
+                       : "Chain valid. " + state.receipts.length + " receipt(s).");
+};
+
+document.getElementById("btnTamper").onclick = async () => {
+  if (!state.receipts.length) return show("Error: approve a finding first.");
+  state.receipts[0].amount_units = 999999;
+  const problems = await verifyChain();
+  show("Tampered receipt #1 amount to 999999.\nChain valid: " +
+       (problems.length === 0) + "\n" + problems.join("\n"));
+};
+</script>
+</body>
+</html>
