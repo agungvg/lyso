@@ -38,7 +38,9 @@ python3 lyso.py --state lyso-state.json list
 `reject` takes the same flags as `approve` and issues no receipt.
 Exit codes: 0 success, 1 verification failed, 2 invalid input.
 
-Browser demo (self-contained `index.html`, no CDN):
+Browser demo (self-contained `index.html`, no CDN, mobile-first):
+guided demo, task presets, proof-hash preview, multi-task/submission selectors, receipt chain view, tamper + restore, and state export/import. Upgraded 1 January 2027.
+
 
 ```
 python3 -m http.server 8000
@@ -105,3 +107,7 @@ Work before 1 January 2027: the initial stub and this local build
 2026, before 1 January. This is disclosed here so organizers can judge
 eligibility under their rules. No Parano1d wallet, funding, or form
 submission was touched during this build.
+
+The premium interactive web demo upgrade was built on 1 January 2027,
+during the build period. It changes presentation and demo UX only;
+the core logic and honest not-on-chain status are unchanged.

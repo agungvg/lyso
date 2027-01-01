@@ -16,8 +16,8 @@ on-chain yet. Say that in the demo.
 
 2. Tests (20s): `python3 -m unittest test_lyso` - 20 tests, OK.
 
-3. Browser (60s): `python3 -m http.server 8000`, open
-   `http://localhost:8000/index.html`. Click: Create task, Submit
+3. Browser (60s): open the live demo (or `python3 -m http.server 8000`).
+   Click **Run guided demo** first, then show one manual case. Click: Create task, Submit
    finding, Verify proof, Approve and issue receipt, Verify receipt
    chain (valid), Tamper amount then verify (invalid).
 
