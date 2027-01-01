@@ -126,9 +126,15 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
  .bottomnav a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .bottomnav a.active{color:var(--accent2);background:var(--panel)}
  .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+ *{overflow-anchor:none}
+ main>[data-mview]{display:none}
+ main>[data-mview].mview-on{display:block;animation:mviewIn .18s ease}
+ main>section.hero.mview-on,main>.stats.mview-on{display:grid}
+ @keyframes mviewIn{from{opacity:0}to{opacity:1}}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
+<noscript><style>@media(max-width:720px){main>[data-mview]{display:block}main>section.hero,main>.stats{display:grid}}</style></noscript>
 </head>
 <body>
 <header><div class="nav">
@@ -142,7 +148,7 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
 <div class="ticker" aria-label="Status bar"><div><span><b>● LIVE DEMO</b></span><span>LYSO terminal</span><span>mode <b>local</b></span><span>chain anchor <span class="warn">pending wallet unlock</span></span><span>hash SHA-256</span><span id="clock">--:--:--</span><span>press <span class="kbd">/</span> to search records</span></div></div>
 
 <main class="wrap">
-<section class="hero" id="top">
+<section class="hero mview-on" id="top" data-mview="home">
   <div>
     <span class="pill"><span class="dot"></span> Interactive demo · local only · not on-chain yet</span>
     <img class="hero-logo" src="assets/logo.svg" alt="Lyso logo" width="92" height="92">
@@ -161,18 +167,18 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
   </div>
 </section>
 
-<div class="stats" aria-label="Live demo statistics"><div class="stat"><b id="statTasks">0</b><span>Tasks created (this session)</span></div><div class="stat"><b id="statSubs">0</b><span>Findings submitted</span></div><div class="stat"><b id="statReceipts">0</b><span>Receipts issued</span></div><div class="stat"><b id="statPaid">0</b><span>Units paid (demo)</span></div></div>
-<div class="notice"><b>Honest status:</b> no funds move, no wallet is touched, and nothing is on-chain yet. The Parano1d integration point is anchoring the receipt chain-head hash — one value that commits to every receipt before it.</div>
+<div class="stats mview-on" data-mview="home" aria-label="Live demo statistics"><div class="stat"><b id="statTasks">0</b><span>Tasks created (this session)</span></div><div class="stat"><b id="statSubs">0</b><span>Findings submitted</span></div><div class="stat"><b id="statReceipts">0</b><span>Receipts issued</span></div><div class="stat"><b id="statPaid">0</b><span>Units paid (demo)</span></div></div>
+<div class="notice mview-on" data-mview="home"><b>Honest status:</b> no funds move, no wallet is touched, and nothing is on-chain yet. The Parano1d integration point is anchoring the receipt chain-head hash — one value that commits to every receipt before it.</div>
 <div id="banner" class="banner" role="status" aria-live="polite"></div>
 
-<section class="block" id="features">
+<section class="block" id="features" data-mview="features">
   <p class="eyebrow">Features</p>
   <h2 class="sec">Payouts anyone can re-verify</h2>
   <p class="sec-sub">Same logic as the Python core in the repo (lyso.py), ported to JavaScript. 28 unit tests cover the core, including security regressions.</p>
   <div class="features"><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></div><h3>Scoped by construction</h3><p>A submission naming a target outside the task scope is rejected before anything is recorded. Try the out-of-scope preset in the demo.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3>Proof stays private</h3><p>Only sha256(proof) is stored. Revealing the proof later proves it is the one submitted at that time.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 1 0-6-6l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 1 0 6 6L12.5 17.5"/></svg></div><h3>One hash commits to all</h3><p>Each receipt hash covers the previous one. Anchoring the head on Parano1d would commit to the full payout history.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Tamper-evident by default</h3><p>Edit a receipt amount and chain verification fails at that exact receipt. The demo tamper button shows it live.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></div><h3>Portable state</h3><p>Export the full state JSON, hand it to any verifier, re-import and verify. No server, no account, no trust in this page.</p></article><article class="feature"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/><path d="M2 20h20"/></svg></div><h3>Zero dependencies</h3><p>Python 3 standard library core and a self-contained page. No CDN, no network calls, no wallet in the demo.</p></article></div>
 </section>
 
-<section class="block" id="demo">
+<section class="block" id="demo" data-mview="demo">
   <p class="eyebrow">Live demo</p>
   <h2 class="sec">Try it in your browser</h2>
   <p class="sec-sub">Everything runs locally with WebCrypto SHA-256. Nothing leaves this page. Use the tabs to focus one stage at a time.</p>
@@ -252,7 +258,7 @@ input[type=range]{padding:0;min-height:44px;accent-color:var(--accent)}
 
 </section>
 
-<section class="block" id="tutorial">
+<section class="block" id="tutorial" data-mview="tutorial">
   <p class="eyebrow">Tutorial</p>
   <h2 class="sec">Four steps, under a minute</h2>
   <p class="sec-sub">Follow them manually in the demo above, or press Start tutorial and watch the guided run do all four.</p>
@@ -265,7 +271,7 @@ python3 -m unittest -v test_lyso</pre>
   </details>
 </section>
 
-<section class="block faq" id="faq">
+<section class="block faq" id="faq" data-mview="faq">
   <p class="eyebrow">FAQ</p>
   <h2 class="sec">Straight answers</h2>
   <p class="sec-sub">What this demo does, and what it does not do yet.</p>
@@ -458,12 +464,29 @@ const t=document.getElementById('toast');
 document.addEventListener('click',e=>{const h=e.target.closest('.hash');if(!h)return;
  if(/[a-f0-9]{64}/.test(h.textContent)){t.textContent='Hash copied';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}});
 const links=[...document.querySelectorAll('.bottomnav a')];
-const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
-function onScroll(){let cur=secs[0];secs.forEach(s=>{if(s.getBoundingClientRect().top<=140)cur=s});
- links.forEach(a=>a.classList.toggle('active',cur&&a.getAttribute('href')==='#'+cur.id));}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
+const mq=matchMedia('(max-width:720px)');
+const viewOf=a=>a.getAttribute('href')==='#top'?'home':a.getAttribute('href').slice(1);
+function jumpTop(){const h=document.documentElement;h.style.scrollBehavior='auto';scrollTo(0,0);requestAnimationFrame(()=>{scrollTo(0,0);h.style.scrollBehavior=''})}
+function showView(name){
+ document.querySelectorAll('main>[data-mview]').forEach(el=>el.classList.toggle('mview-on',el.dataset.mview===name));
+ links.forEach(a=>{const on=viewOf(a)===name;a.classList.toggle('active',on);
+  if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+}
+links.forEach(a=>a.addEventListener('click',e=>{
+ if(!mq.matches)return; // desktop: normal anchor scroll
+ e.preventDefault();
+ showView(viewOf(a));
+ history.replaceState(null,'',a.getAttribute('href'));
+ jumpTop();
+}));
+const startHash=location.hash.slice(1);
+showView(['features','demo','tutorial','faq'].includes(startHash)?startHash:'home');
 const gt=document.getElementById('btnTutorial');
-if(gt)gt.onclick=()=>{const g=document.getElementById('btnGuided');g.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>g.click(),450)};
+if(gt)gt.onclick=()=>{const g=document.getElementById('btnGuided');
+ if(mq.matches){showView('demo');history.replaceState(null,'','#demo');jumpTop();g.click()}
+ else{g.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>g.click(),450)}};
+const gg=document.getElementById('btnGuided');
+if(gg)gg.addEventListener('click',()=>{if(mq.matches){showView('demo');history.replaceState(null,'','#demo');jumpTop()}});
 })();
 </script>
 
